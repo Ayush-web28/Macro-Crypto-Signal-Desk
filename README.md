@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Macro & Crypto Signal Desk
+
+An on-demand macro, crypto, and prediction-market research desk built with Next.js (App Router, TypeScript, Tailwind CSS), live public data feeds (Coinbase, Frankfurter/ECB, Federal Reserve RSS, Polymarket Gamma), optional Google Gemini synthesis, and MongoDB Atlas with zero-config local persistence fallback.
+
+## Features (In Progress)
+
+- **On-Demand Research Briefing**: `Quick` and `Deep` analysis modes, key-question shortcuts, free-text queries, and private local context file upload (`.csv`, `.json`, `.txt`, `.ics`).
+- **3-Column Signal Grid**: Macro & Fed, Crypto Watchlist (`BTC-USD`, `ETH-USD`, `SOL-USD` with sparklines), and Polymarket Prediction Odds.
+- **Evidence & Confidence Discipline**: Strict separation of Observed Changes vs. Interpretations, baseline delta computation by exact `symbol` / `pair` / `marketId`, clickable citations, and transparent stale/unavailable flags.
+- **Zero-Cost Stack**: Works out of the box on `localhost` with no paid API keys required, and seamlessly upgrades with free `GEMINI_API_KEY` and `MONGODB_URI`.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See `.env.example` for optional configuration:
+- `MONGODB_URI` — MongoDB Atlas connection string (optional; falls back to `.data/briefings.json`).
+- `GEMINI_API_KEY` — Google Gemini API key (optional; falls back to deterministic evidence-based synthesis).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Disclaimer**: Not financial advice. Data is sourced from public feeds and subject to upstream availability and reference-rate timing bounds.
