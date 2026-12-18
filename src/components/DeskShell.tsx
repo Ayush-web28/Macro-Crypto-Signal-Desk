@@ -194,20 +194,20 @@ export function DeskShell({
       </footer>
 
       {/* Floating Frosted-Glass Status & Action Dock */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-4 sm:px-4">
         <div
           role="region"
           aria-label="Desk status and quick actions"
-          className="frosted-glass pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 shadow-2xl shadow-black/60"
+          className="frosted-glass pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 shadow-2xl shadow-black/60 sm:gap-2 sm:px-3"
         >
-          <div className="flex items-center gap-2 px-2">
+          <div className="flex items-center gap-2 px-1.5 sm:px-2" aria-live="polite">
             <span
               className={`h-2 w-2 rounded-full ${
                 isBusy ? 'bg-amber-400 ambient-pulse' : 'bg-emerald-400 ambient-pulse'
               }`}
               aria-hidden="true"
             />
-            <span className="font-mono-tabular text-xs text-[var(--text-secondary)]">
+            <span className="font-mono-tabular text-[11px] text-[var(--text-secondary)] sm:text-xs">
               {statusLabel}
             </span>
           </div>

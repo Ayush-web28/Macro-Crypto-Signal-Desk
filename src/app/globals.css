@@ -131,3 +131,40 @@ body {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-strong);
 }
+
+/* Smooth panel hover & dialog top-layer entry (opt-in when motion is allowed) */
+.editorial-card {
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.editorial-card:hover {
+  border-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.pause-ambient-motion) dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  @starting-style {
+    body:not(.pause-ambient-motion) dialog[open] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+}
+
+/* Comfortable touch targets on coarse pointers */
+@media (pointer: coarse) {
+  button,
+  a[href],
+  label[for] {
+    min-block-size: 36px;
+  }
+}

@@ -51,14 +51,30 @@ export function Sparkline({ data, symbol, positive = true }: SparklineProps) {
     setHoverIdx(idx);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setHoverIdx((prev) => (prev === null ? 0 : Math.min(points.length - 1, prev + 1)));
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setHoverIdx((prev) => (prev === null ? points.length - 1 : Math.max(0, prev - 1)));
+    } else if (e.key === 'Escape') {
+      setHoverIdx(null);
+    }
+  };
+
   return (
     <div className="relative">
       <svg
         role="img"
+        tabIndex={0}
+        aria-label={`${symbol} 24-hour sparkline. Use left and right arrow keys to inspect hourly prices.`}
         viewBox={`0 0 ${width} ${height}`}
-        className="h-12 w-full overflow-visible cursor-crosshair"
+        className="h-12 w-full overflow-visible cursor-crosshair rounded"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoverIdx(null)}
+        onBlur={() => setHoverIdx(null)}
+        onKeyDown={handleKeyDown}
       >
         <title>
           {symbol} 24-hour hourly close sparkline from{' '}
