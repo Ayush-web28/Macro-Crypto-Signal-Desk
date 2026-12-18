@@ -22,10 +22,10 @@ const RSS_FEEDS: FeedConfig[] = [
     category: 'fed',
   },
   {
-    id: 'bls-cpi',
-    name: 'US BLS Consumer Price Index',
-    url: 'https://www.bls.gov/feed/cpi.rss',
-    category: 'inflation',
+    id: 'fed-speeches',
+    name: 'Federal Reserve Speeches',
+    url: 'https://www.federalreserve.gov/feeds/speeches.xml',
+    category: 'fed',
   },
   {
     id: 'coindesk-rss',

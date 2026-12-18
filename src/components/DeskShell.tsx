@@ -238,10 +238,11 @@ export function DeskShell({
             type="button"
             onClick={onExportMarkdown}
             disabled={!canExport || !onExportMarkdown}
+            aria-label="Export briefing as Markdown"
             className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white/5 px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-white/10 hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Export .md</span>
+            <span className="sr-only sm:not-sr-only">Export .md</span>
           </button>
         </div>
       </div>
