@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import type { BriefingMode, BriefingReport, SignalsSnapshot } from '@/types';
+import type { BriefingMode, BriefingReport, SignalsSnapshot, UserContextSummary } from '@/types';
 import { DeskShell } from './DeskShell';
+import { QueryControlBar } from './QueryControlBar';
 import { SummaryCard } from './SummaryCard';
 import { SignalGrid } from './SignalGrid';
 
 export function SignalDeskClient() {
   const [signals, setSignals] = useState<SignalsSnapshot | null>(null);
   const [briefing, setBriefing] = useState<BriefingReport | null>(null);
-  const [mode] = useState<BriefingMode>('quick');
+  const [mode, setMode] = useState<BriefingMode>('quick');
+  const [question, setQuestion] = useState<string>('');
+  const [userContext, setUserContext] = useState<UserContextSummary | null>(null);
   const [isLoadingSignals, setIsLoadingSignals] = useState<boolean>(true);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [signalsError, setSignalsError] = useState<string | null>(null);
@@ -55,29 +58,39 @@ export function SignalDeskClient() {
     };
   }, []);
 
-  const handleGenerate = useCallback(async () => {
-    setIsGenerating(true);
-    setBriefingError(null);
-    try {
-      const res = await fetch('/api/briefing/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode, signals }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+  const handleGenerate = useCallback(
+    async (overrideQuestion?: string) => {
+      setIsGenerating(true);
+      setBriefingError(null);
+      const effectiveQuestion = (overrideQuestion ?? question).trim();
+
+      try {
+        const res = await fetch('/api/briefing/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode,
+            question: effectiveQuestion || undefined,
+            userContext,
+            signals,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        setBriefing(data.briefing);
+        if (data.briefing?.signals) {
+          setSignals(data.briefing.signals);
+        }
+      } catch (err) {
+        setBriefingError(err instanceof Error ? err.message : 'Briefing generation failed');
+      } finally {
+        setIsGenerating(false);
       }
-      setBriefing(data.briefing);
-      if (data.briefing?.signals) {
-        setSignals(data.briefing.signals);
-      }
-    } catch (err) {
-      setBriefingError(err instanceof Error ? err.message : 'Briefing generation failed');
-    } finally {
-      setIsGenerating(false);
-    }
-  }, [mode, signals]);
+    },
+    [mode, question, userContext, signals]
+  );
 
   const statusLabel = isGenerating
     ? 'Synthesizing briefing...'
@@ -95,40 +108,42 @@ export function SignalDeskClient() {
       }
       isBusy={isLoadingSignals || isGenerating}
       onRefreshSignals={loadSignals}
-      onGenerate={handleGenerate}
+      onGenerate={() => handleGenerate()}
       sourcesCount={signals?.sources.length ?? 0}
     >
       <div className="space-y-6">
-        <section className="editorial-panel rounded-2xl p-5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="font-mono-tabular text-[11px] uppercase tracking-widest text-amber-300/90">
-                Daily Signal Desk
-              </p>
-              <h1 className="font-display mt-1 text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                Cross-Market Macro &amp; Crypto Briefing
-              </h1>
-            </div>
-            {signalsError && (
-              <div className="flex items-center gap-2 text-xs text-rose-300">
-                <span>Feed error: {signalsError}</span>
-                <button
-                  type="button"
-                  onClick={loadSignals}
-                  className="rounded border border-rose-400/30 bg-rose-500/10 px-2 py-1 hover:bg-rose-500/20"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
+        <QueryControlBar
+          mode={mode}
+          onModeChange={setMode}
+          question={question}
+          onQuestionChange={setQuestion}
+          onSubmitQuestion={(q) => handleGenerate(q)}
+          userContext={userContext}
+          onUserContextChange={setUserContext}
+          isBusy={isLoadingSignals || isGenerating}
+        />
+
+        {signalsError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200"
+          >
+            <span>Feed sync error: {signalsError}</span>
+            <button
+              type="button"
+              onClick={loadSignals}
+              className="rounded border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 hover:bg-rose-500/25"
+            >
+              Retry Feeds
+            </button>
           </div>
-        </section>
+        )}
 
         <SummaryCard
           briefing={briefing}
           isGenerating={isGenerating}
           error={briefingError}
-          onRetry={handleGenerate}
+          onRetry={() => handleGenerate()}
         />
 
         <SignalGrid
