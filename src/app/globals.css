@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-base: #0b0d10;
+  --surface-elevated: #12161c;
+  --surface-card: #171c24;
+  --surface-card-hover: #1c222c;
+  --surface-glass: rgba(18, 22, 28, 0.8);
+  --border-subtle: rgba(242, 239, 233, 0.08);
+  --border-strong: rgba(242, 239, 233, 0.16);
+
+  --text-primary: #f2efe9;
+  --text-secondary: #a4acb9;
+  --text-muted: #6e7787;
+
+  --accent-amber: #e5a93c;
+  --accent-emerald: #34d399;
+  --accent-rose: #fb7185;
+  --accent-cyan: #38bdf8;
+  --focus-ring: #e5a93c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--surface-base);
+  --color-foreground: var(--text-primary);
+  --font-display: var(--font-newsreader);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scrollbar-gutter: stable;
+  background-color: var(--surface-base);
+  color: var(--text-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  min-block-size: 100dvh;
+}
+
+.font-display {
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visually hidden utility that reveals on focus for skip links */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--accent-amber);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+:where(a:any-link, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Subtle editorial grid backdrop */
+.desk-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(229, 169, 60, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(242, 239, 233, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 239, 233, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Ambient live pulse — opt-in only when reduced motion is not preferred and not paused */
+@keyframes desk-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.ambient-pulse {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.pause-ambient-motion) .ambient-pulse {
+    animation: desk-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+/* Surface helpers */
+.editorial-panel {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.editorial-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.frosted-glass {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
 }

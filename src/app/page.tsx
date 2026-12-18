@@ -1,69 +1,77 @@
-import Image from "next/image";
+import { DeskShell } from '@/components/DeskShell';
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <DeskShell statusLabel="Shell Ready · Phase 2">
+      <div className="space-y-6">
+        {/* Editorial Hero / Query Control Bar Placeholder */}
+        <section className="editorial-panel rounded-2xl p-5 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono-tabular text-[11px] uppercase tracking-widest text-amber-300/90">
+                Daily Signal Desk
+              </p>
+              <h1 className="font-display mt-1 text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                Cross-Market Macro &amp; Crypto Briefing
+              </h1>
+            </div>
+            <div className="font-mono-tabular text-xs text-[var(--text-muted)]">
+              Quick / Deep · Private Context · Baseline Diff
+            </div>
+          </div>
+        </section>
+
+        {/* Top Summary Card Skeleton */}
+        <section
+          aria-label="What Changed and Confidence Level"
+          className="editorial-panel rounded-2xl p-5 sm:p-6"
+        >
+          <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+            <h2 className="font-display text-xl font-medium text-[var(--text-primary)]">
+              What Changed &amp; Confidence Level
+            </h2>
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1 font-mono-tabular text-xs text-[var(--text-secondary)]">
+              Awaiting Briefing
+            </span>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+            Live public connectors (Coinbase, Frankfurter/ECB, Federal Reserve RSS, Polymarket Gamma)
+            and AI synthesis will populate this desk in upcoming phases.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </section>
+
+        {/* 3-Column Signal Grid Skeleton */}
+        <section aria-label="Signal Grid" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {[
+            {
+              title: 'Macro & Fed',
+              subtitle: 'Fed releases, headlines & ECB daily reference FX',
+            },
+            {
+              title: 'Crypto Watchlist',
+              subtitle: 'BTC-USD, ETH-USD, SOL-USD spot & 24h deltas',
+            },
+            {
+              title: 'Prediction Odds',
+              subtitle: 'Polymarket active Fed, CPI & recession markets',
+            },
+          ].map((col) => (
+            <div key={col.title} className="editorial-panel flex flex-col rounded-2xl p-5">
+              <div className="border-b border-[var(--border-subtle)] pb-3">
+                <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                  {col.title}
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">{col.subtitle}</p>
+              </div>
+              <div className="mt-4 space-y-3">
+                <div className="editorial-card h-16 rounded-xl p-3 opacity-60" />
+                <div className="editorial-card h-16 rounded-xl p-3 opacity-45" />
+                <div className="editorial-card h-16 rounded-xl p-3 opacity-30" />
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+    </DeskShell>
   );
 }
