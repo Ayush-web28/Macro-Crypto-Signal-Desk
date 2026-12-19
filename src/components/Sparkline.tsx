@@ -6,16 +6,22 @@ interface SparklineProps {
   data: number[];
   symbol: string;
   positive?: boolean;
+  observedAt?: string | null;
 }
 
-export function Sparkline({ data, symbol, positive = true }: SparklineProps) {
+export function Sparkline({
+  data,
+  symbol,
+  positive = true,
+  observedAt = null,
+}: SparklineProps) {
   const gradientId = useId();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   if (!data || data.length < 2) {
     return (
       <div
-        className="flex h-12 items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] text-[11px] font-mono-tabular text-[var(--text-muted)]"
+        className="flex h-12 items-center justify-center rounded-lg border border-dashed border-[var(--border-hairline)] text-[11px] font-mono-tabular text-[var(--text-muted)]"
         aria-label={`${symbol} 24-hour sparkline unavailable`}
       >
         No 24h candle history
@@ -29,11 +35,22 @@ export function Sparkline({ data, symbol, positive = true }: SparklineProps) {
   const min = Math.min(...data);
   const max = Math.max(...data);
   const range = max - min || 1;
+  const parsedBaseMs = observedAt ? Date.parse(observedAt) : Number.NaN;
+  const hasBaseTime = Number.isFinite(parsedBaseMs);
 
   const points = data.map((val, idx) => {
     const x = (idx / (data.length - 1)) * width;
     const y = height - padY - ((val - min) / range) * (height - padY * 2);
-    return { x, y, val };
+    const hoursAgo = data.length - 1 - idx;
+    const pointTime = hasBaseTime
+      ? new Date(parsedBaseMs - hoursAgo * 3600 * 1000).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : hoursAgo === 0
+        ? 'Now'
+        : `-${hoursAgo}h`;
+    return { x, y, val, pointTime };
   });
 
   const linePath = points
@@ -103,23 +120,23 @@ export function Sparkline({ data, symbol, positive = true }: SparklineProps) {
               y1={0}
               x2={activePoint.x}
               y2={height}
-              stroke="rgba(242, 239, 233, 0.2)"
+              stroke="rgba(244, 240, 232, 0.25)"
               strokeDasharray="2 2"
             />
             <circle
               cx={activePoint.x}
               cy={activePoint.y}
-              r="3.2"
+              r="3.4"
               fill={strokeColor}
-              stroke="#0b0d10"
+              stroke="#0c0d0f"
               strokeWidth="1.5"
             />
           </>
         )}
       </svg>
       {activePoint && (
-        <div className="pointer-events-none absolute -top-6 right-0 rounded bg-zinc-900/95 px-1.5 py-0.5 font-mono-tabular text-[10px] text-[var(--text-primary)] ring-1 ring-white/15">
-          ${activePoint.val.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+        <div className="pointer-events-none absolute -top-7 right-0 rounded-md border border-[var(--border-strong)] bg-[var(--surface-base)]/95 px-2 py-0.5 font-mono-tabular text-[10px] text-[var(--text-primary)] shadow-lg">
+          {activePoint.pointTime} · ${activePoint.val.toLocaleString('en-US', { maximumFractionDigits: 2 })}
         </div>
       )}
     </div>

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { Newsreader, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Newsreader, DM_Sans, JetBrains_Mono, Caveat } from 'next/font/google';
 import './globals.css';
 
 const newsreader = Newsreader({
   variable: '--font-newsreader',
   subsets: ['latin'],
+  style: ['normal', 'italic'],
   display: 'swap',
 });
 
@@ -20,6 +21,12 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const caveat = Caveat({
+  variable: '--font-caveat',
+  subsets: ['latin'],
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'Macro & Crypto Signal Desk',
   description:
@@ -30,9 +37,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
     >
-      <body className="desk-backdrop min-h-dvh flex flex-col selection:bg-amber-500/30 selection:text-amber-100">
+      <body className="desk-backdrop min-h-dvh flex flex-col selection:bg-[#3a2bff]/35 selection:text-[#f4f0e8]">
+        <div className="grain" aria-hidden="true" />
         {children}
       </body>
     </html>

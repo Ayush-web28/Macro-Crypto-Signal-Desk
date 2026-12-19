@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { BriefingMode, BriefingReport, SignalsSnapshot, UserContextSummary } from '@/types';
 import { downloadBriefingMarkdown } from '@/lib/export-markdown';
 import { DeskShell } from './DeskShell';
+import { SignalRegimeStage } from './SignalRegimeStage';
 import { QueryControlBar } from './QueryControlBar';
 import { SummaryCard } from './SummaryCard';
 import { SignalGrid } from './SignalGrid';
@@ -207,6 +208,16 @@ export function SignalDeskClient() {
       sourcesCount={activeSignals?.sources.length ?? 0}
       historyCount={historyItems.length}
       canExport={Boolean(briefing)}
+      feedHealth={
+        activeSignals
+          ? {
+              coinbase: activeSignals.crypto.status,
+              ecb: activeSignals.fx.status,
+              fed: activeSignals.macro.status,
+              polymarket: activeSignals.predictions.status,
+            }
+          : undefined
+      }
     >
       <div className="space-y-6">
         <QueryControlBar
@@ -219,6 +230,8 @@ export function SignalDeskClient() {
           onUserContextChange={setUserContext}
           isBusy={isLoadingSignals || isGenerating}
         />
+
+        <SignalRegimeStage signals={activeSignals} briefing={briefing} />
 
         {signalsError && (
           <div
