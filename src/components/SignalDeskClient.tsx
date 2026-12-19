@@ -136,6 +136,11 @@ export function SignalDeskClient() {
         } else {
           void loadHistory();
         }
+        requestAnimationFrame(() => {
+          document
+            .getElementById('regime-briefing')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
       } catch (err) {
         setBriefingError(err instanceof Error ? err.message : 'Briefing generation failed');
       } finally {
@@ -228,10 +233,8 @@ export function SignalDeskClient() {
           onSubmitQuestion={(q) => handleGenerate(q)}
           userContext={userContext}
           onUserContextChange={setUserContext}
-          isBusy={isLoadingSignals || isGenerating}
+          isBusy={isGenerating}
         />
-
-        <SignalRegimeStage signals={activeSignals} briefing={briefing} />
 
         {signalsError && (
           <div
@@ -271,6 +274,8 @@ export function SignalDeskClient() {
           error={briefingError}
           onRetry={() => handleGenerate()}
         />
+
+        <SignalRegimeStage signals={activeSignals} briefing={briefing} />
 
         <SignalGrid
           signals={activeSignals}

@@ -117,6 +117,7 @@ export function SummaryCard({
 
   return (
     <section
+      id="regime-briefing"
       data-section-label="01 — REGIME BRIEFING"
       aria-label="What Changed and Confidence Level"
       className="editorial-panel rounded-2xl p-5 sm:p-6"
