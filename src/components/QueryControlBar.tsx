@@ -72,13 +72,13 @@ export function QueryControlBar({
 
   return (
     <section
-      data-section-label="03 — QUERY & CONTEXT"
+      data-section-label="01 — QUERY & CONTEXT"
       aria-label="Briefing controls and context"
       className="editorial-panel rounded-2xl p-5 sm:p-6"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="section-index">03 — QUERY &amp; CONTEXT</p>
+          <p className="section-index">01 — QUERY &amp; CONTEXT</p>
           <h1 className="font-display mt-1.5 text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Cross-Market <em className="italic text-[#8f88ff]">Macro &amp; Crypto</em> Briefing
           </h1>

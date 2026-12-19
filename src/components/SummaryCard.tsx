@@ -30,13 +30,13 @@ export function SummaryCard({
   if (isGenerating) {
     return (
       <section
-        data-section-label="01 — REGIME BRIEFING"
+        data-section-label="02 — REGIME BRIEFING"
         aria-label="Generating briefing"
         className="editorial-panel rounded-2xl p-5 sm:p-6"
       >
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
-            <p className="section-index">01 — REGIME BRIEFING</p>
+            <p className="section-index">02 — REGIME BRIEFING</p>
             <h2 className="font-display mt-1 text-xl font-medium text-[var(--text-primary)]">
               What Changed &amp; <em className="italic">Confidence Level</em>
             </h2>
@@ -59,7 +59,7 @@ export function SummaryCard({
   if (error) {
     return (
       <section
-        data-section-label="01 — REGIME BRIEFING"
+        data-section-label="02 — REGIME BRIEFING"
         aria-label="Briefing generation error"
         className="editorial-panel rounded-2xl border-rose-500/35 p-5 sm:p-6"
       >
@@ -86,13 +86,13 @@ export function SummaryCard({
   if (!briefing) {
     return (
       <section
-        data-section-label="01 — REGIME BRIEFING"
+        data-section-label="02 — REGIME BRIEFING"
         aria-label="What Changed and Confidence Level"
         className="editorial-panel rounded-2xl p-5 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
           <div>
-            <p className="section-index">01 — REGIME BRIEFING</p>
+            <p className="section-index">02 — REGIME BRIEFING</p>
             <h2 className="font-display mt-1 text-xl font-medium text-[var(--text-primary)]">
               What Changed &amp; <em className="italic">Confidence Level</em>
             </h2>
@@ -118,13 +118,13 @@ export function SummaryCard({
   return (
     <section
       id="regime-briefing"
-      data-section-label="01 — REGIME BRIEFING"
+      data-section-label="02 — REGIME BRIEFING"
       aria-label="What Changed and Confidence Level"
       className="editorial-panel rounded-2xl p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
         <div className="space-y-1">
-          <p className="section-index">01 — REGIME BRIEFING</p>
+          <p className="section-index">02 — REGIME BRIEFING</p>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
               What Changed &amp; <em className="italic">Confidence Level</em>

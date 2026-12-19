@@ -100,8 +100,23 @@ export function SignalDeskClient() {
         // Non-blocking on initial mount
       });
 
+    const pollId = window.setInterval(() => {
+      fetch('/api/signals', { cache: 'no-store' })
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return (await res.json()) as SignalsSnapshot;
+        })
+        .then((data) => {
+          if (active && data) setSignals(data);
+        })
+        .catch(() => {
+          // Silent background refresh
+        });
+    }, 30000);
+
     return () => {
       active = false;
+      window.clearInterval(pollId);
     };
   }, []);
 
@@ -120,7 +135,6 @@ export function SignalDeskClient() {
             mode,
             question: effectiveQuestion || undefined,
             userContext,
-            signals,
           }),
         });
         const data = await res.json();
@@ -147,7 +161,7 @@ export function SignalDeskClient() {
         setIsGenerating(false);
       }
     },
-    [mode, question, userContext, signals, loadHistory]
+    [mode, question, userContext, loadHistory]
   );
 
   const handleRetrySave = useCallback(async () => {

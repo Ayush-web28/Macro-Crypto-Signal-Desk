@@ -39,7 +39,7 @@ export function SignalGrid({
   if (!signals && isLoading) {
     return (
       <section
-        data-section-label="02 — LIVE SIGNAL GRID"
+        data-section-label="04 — LIVE SIGNAL GRID"
         aria-label="Signal Grid loading"
         className="grid grid-cols-1 gap-5 lg:grid-cols-3"
       >
@@ -68,12 +68,12 @@ export function SignalGrid({
 
   return (
     <section
-      data-section-label="02 — LIVE SIGNAL GRID"
+      data-section-label="04 — LIVE SIGNAL GRID"
       aria-label="Signal Grid"
       className="space-y-3"
     >
       <div className="flex items-center justify-between px-1">
-        <p className="section-index">02 — LIVE SIGNAL GRID</p>
+        <p className="section-index">04 — LIVE SIGNAL GRID</p>
         <span className="font-mono-tabular text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
           3-Column Swiss Terminal
         </span>

@@ -89,7 +89,7 @@ export function DeskShell({
   );
 
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState('01 — REGIME BRIEFING');
+  const [activeSection, setActiveSection] = useState('01 — QUERY & CONTEXT');
 
   useEffect(() => {
     document.body.classList.toggle('pause-ambient-motion', motionPaused);
@@ -136,8 +136,14 @@ export function DeskShell({
     };
     rafId = requestAnimationFrame(raf);
 
+    const resizeObserver = new ResizeObserver(() => {
+      lenis.resize();
+    });
+    resizeObserver.observe(document.body);
+
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
       lenis.destroy();
     };
   }, [motionPaused]);

@@ -291,12 +291,13 @@ export function SignalRegimeStage({ signals, briefing }: SignalRegimeStageProps)
 
   return (
     <section
+      data-section-label="03 — SIGNAL REGIME STAGE"
       aria-label="Signal Regime 3D Stage"
       className="editorial-panel relative overflow-hidden rounded-2xl p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
         <div>
-          <p className="section-index">00 — SIGNAL REGIME STAGE</p>
+          <p className="section-index">03 — SIGNAL REGIME STAGE</p>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Select an orbital node to inspect Observed vs. Interpretation telemetry
           </p>

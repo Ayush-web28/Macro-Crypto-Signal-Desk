@@ -27,13 +27,13 @@ export function SourcesDrawer({
   return (
     <section
       id="sources-drawer"
-      data-section-label="04 — SOURCES & CITATIONS"
+      data-section-label="05 — SOURCES & CITATIONS"
       aria-label="Sources and Citations"
       className="editorial-panel rounded-2xl p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="section-index">04 — SOURCES &amp; CITATIONS</p>
+          <p className="section-index">05 — SOURCES &amp; CITATIONS</p>
           <h2 className="font-display mt-1 text-lg font-medium text-[var(--text-primary)]">
             <button
               type="button"

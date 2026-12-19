@@ -49,6 +49,12 @@ function buildDeterministicBriefing(
   const topMarkets = signals.predictions.markets.slice(0, 3);
   const topHeadlines = signals.macro.headlines.slice(0, 3);
 
+  const qLower = question.toLowerCase();
+  const asksFedOrPolymarket = /\b(fed|fomc|polymarket|rate|cut|hike|odds|powell)\b/.test(qLower);
+  const asksFxOrEur = /\b(eur|usd|fx|jpy|gbp|ecb|dollar|currency|co-movement)\b/.test(qLower);
+  const asksAltOrCrypto = /\b(eth|sol|alt|ethereum|solana|crypto|dominance|rotation)\b/.test(qLower);
+  const asksInflationOrRecession = /\b(cpi|pce|inflation|recession|macro|gdp|jobs)\b/.test(qLower);
+
   const btcDelta = deltas.crypto['BTC-USD']?.deltaPct ?? null;
   const btcDirection =
     btc?.change24hPct !== null && btc?.change24hPct !== undefined
@@ -57,12 +63,24 @@ function buildDeterministicBriefing(
         : 'pulled back'
       : 'traded';
 
-  const headline =
-    btc?.price !== null && btc?.price !== undefined
-      ? `BTC-USD ${btcDirection} to ${fmtUsd(btc.price)} (${fmtPct(btc.change24hPct)} 24h) alongside ${
-          eurusd?.rate ? `ECB EUR/USD at ${eurusd.rate.toFixed(4)}` : 'unavailable ECB FX'
-        } and ${signals.predictions.markets.length} active macro Polymarket contracts.`
-      : `Signal desk snapshot collected at ${signals.fetchedAt}; Coinbase BTC-USD spot is currently unavailable.`;
+  let headline: string;
+  if (asksFedOrPolymarket && topMarkets.length > 0) {
+    const m0 = topMarkets[0];
+    const mDelta = deltas.predictions[m0.marketId]?.deltaPctPoints ?? null;
+    headline = `Polymarket prices "${m0.question}" at ${m0.yesProbability ?? 'N/A'}% Yes${
+      mDelta !== null ? ` (${mDelta > 0 ? '+' : ''}${mDelta.toFixed(1)} pp vs. baseline)` : ''
+    }, while BTC-USD trades at ${fmtUsd(btc?.price ?? null)} (${fmtPct(btc?.change24hPct ?? null)} 24h).`;
+  } else if (asksAltOrCrypto && eth && sol) {
+    headline = `Crypto cross-section: BTC-USD ${fmtUsd(btc?.price ?? null)} (${fmtPct(btc?.change24hPct ?? null)}), ETH-USD ${fmtUsd(eth.price)} (${fmtPct(eth.change24hPct)}), and SOL-USD ${fmtUsd(sol.price)} (${fmtPct(sol.change24hPct)}) over 24h.`;
+  } else if (asksInflationOrRecession && topHeadlines.length > 0) {
+    headline = `Macro & inflation focus: "${topHeadlines[0].title}" (${topHeadlines[0].source}) alongside BTC-USD at ${fmtUsd(btc?.price ?? null)} and ${signals.predictions.markets.length} active macro contracts.`;
+  } else if (btc?.price !== null && btc?.price !== undefined) {
+    headline = `BTC-USD ${btcDirection} to ${fmtUsd(btc.price)} (${fmtPct(btc.change24hPct)} 24h) alongside ${
+      eurusd?.rate ? `ECB EUR/USD at ${eurusd.rate.toFixed(4)}` : 'unavailable ECB FX'
+    } and ${signals.predictions.markets.length} active macro Polymarket contracts.`;
+  } else {
+    headline = `Signal desk snapshot collected at ${signals.fetchedAt}; Coinbase BTC-USD spot is currently unavailable.`;
+  }
 
   const observedChanges: string[] = [
     btc?.price !== null && btc?.price !== undefined
@@ -78,11 +96,28 @@ function buildDeterministicBriefing(
     topMarkets.length > 0
       ? `Top Polymarket macro contract "${topMarkets[0].question}" prices Yes at ${
           topMarkets[0].yesProbability ?? 'N/A'
-        }%.`
+        }%${
+          deltas.predictions[topMarkets[0].marketId]?.deltaPctPoints !== null &&
+          deltas.predictions[topMarkets[0].marketId]?.deltaPctPoints !== undefined
+            ? ` (${
+                (deltas.predictions[topMarkets[0].marketId]?.deltaPctPoints ?? 0) > 0 ? '+' : ''
+              }${deltas.predictions[topMarkets[0].marketId]?.deltaPctPoints?.toFixed(1)} pp vs. baseline)`
+            : ''
+        }.`
       : 'No active Fed/CPI/recession Polymarket contracts were returned.',
   ];
 
-  if (mode === 'deep' && topHeadlines.length > 0) {
+  if (asksAltOrCrypto && eth && sol) {
+    observedChanges.splice(
+      1,
+      0,
+      `ETH-USD is ${fmtUsd(eth.price)} (${fmtPct(eth.change24hPct)} 24h) and SOL-USD is ${fmtUsd(
+        sol.price
+      )} (${fmtPct(sol.change24hPct)} 24h).`
+    );
+  }
+
+  if ((mode === 'deep' || asksInflationOrRecession || asksFedOrPolymarket) && topHeadlines.length > 0) {
     observedChanges.push(
       `Latest Fed/macro RSS item: "${topHeadlines[0].title}" (${topHeadlines[0].source}).`
     );
@@ -94,12 +129,32 @@ function buildDeterministicBriefing(
     );
   }
 
-  const interpretations: string[] = [
-    `Relative to the prompt ("${question}"), spot crypto repricing should be weighed against 24h liquidity and rate-path expectations rather than daily ECB FX alone.`,
-    eurusd?.rate !== null
+  const interpretations: string[] = [];
+  if (asksFedOrPolymarket) {
+    interpretations.push(
+      topMarkets.length > 0
+        ? `In response to "${question}", Polymarket's ${topMarkets[0].yesProbability ?? 'N/A'}% pricing on "${topMarkets[0].question}" anchors near-term rate expectations; watch whether baseline pp deltas widen alongside Fed press releases.`
+        : `In response to "${question}", Polymarket rate contracts were unavailable in this run, so Fed RSS releases remain the primary policy anchor.`
+    );
+  } else if (asksAltOrCrypto) {
+    interpretations.push(
+      `In response to "${question}", comparing BTC-USD (${fmtPct(btc?.change24hPct ?? null)}) against ETH-USD (${fmtPct(eth?.change24hPct ?? null)}) and SOL-USD (${fmtPct(sol?.change24hPct ?? null)}) shows whether crypto risk appetite is broad-based or concentrated in BTC.`
+    );
+  } else if (asksInflationOrRecession) {
+    interpretations.push(
+      `In response to "${question}", macro headline flow and Polymarket CPI/recession odds should be read together as regime context rather than direct intraday crypto triggers.`
+    );
+  } else {
+    interpretations.push(
+      `Relative to the prompt ("${question}"), spot crypto repricing should be weighed against 24h liquidity and rate-path expectations rather than daily ECB FX alone.`
+    );
+  }
+
+  interpretations.push(
+    asksFxOrEur || eurusd?.rate !== null
       ? 'Because ECB EUR/USD is a once-daily reference fix (~16:00 CET), any apparent alignment or divergence with 24/7 BTC-USD cannot establish intraday causality.'
-      : 'Missing FX reference data limits cross-currency USD strength attribution in this run.',
-  ];
+      : 'Missing FX reference data limits cross-currency USD strength attribution in this run.'
+  );
 
   if (userContext && userContext.highlights.length > 0) {
     interpretations.push(
